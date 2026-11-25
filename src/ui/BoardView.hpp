@@ -4,8 +4,8 @@
 #include <imgui.h>
 #include <string>
 #include "../app/Dto.hpp"
-// #include <cmath>
 #include "app/GameService.hpp"
+#include "UiUtils.hpp"
 
 struct CaptureAnim {
     Pos pos;             // Coordonnées de la pièce (x, y)

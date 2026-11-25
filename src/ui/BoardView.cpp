@@ -106,7 +106,7 @@ void BoardView::infoPopup(const PlayerInfo& winner, std::string reasonStr, GameI
     std::string line1 = winner.name + " WIN";
     std::string line2 = "by " + reasonStr;
     
-    ImGui::Spacing();
+    add_space();
 
     float w1 = ImGui::CalcTextSize(line1.c_str()).x;
     ImGui::SetCursorPosX((ImGui::GetWindowWidth() - w1) * 0.5f);
@@ -116,8 +116,7 @@ void BoardView::infoPopup(const PlayerInfo& winner, std::string reasonStr, GameI
     ImGui::SetCursorPosX((ImGui::GetWindowWidth() - w2) * 0.5f);
     ImGui::Text("%s", line2.c_str());
 
-    ImGui::Spacing();
-    ImGui::Spacing();
+    add_space(2);
 
     float btnWidth = 100.0f;
     float btnHeight = 32.0f;
@@ -186,15 +185,19 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
                            | ImGuiWindowFlags_NoMove 
                            | ImGuiWindowFlags_NoCollapse;
 
-    ImGui::Begin(player.name.c_str(), nullptr, flags);
+    // ImGui::Begin(player.name.c_str(), nullptr, flags);
+    std::string colorStr = (player.color == Cell::Black) ? "Black" : "White";
+    std::string windowTitle = player.name + " (" + colorStr + ")###PlayerPanel_" + colorStr;
+
+    ImGui::Begin(windowTitle.c_str(), nullptr, flags);
 
     // Titre / Joueur
     ImGui::Separator();
-    ImGui::Spacing();
+    add_space();
 
     // Statistiques du joueur
     ImGui::Text("Type: %s", player.isAI ? "AI Engine" : "Human");
-    ImGui::Spacing();
+    add_space();
 
     ImGui::Text("Captured stones: %d / 10", player.capturedStones);
     ImGui::Text("Last move: %s", player.lastMoveCoord.c_str());
@@ -203,14 +206,14 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
         ImGui::Text("AI execution time: %.3f s", player.lastMoveTime);
     }
 
-    ImGui::Spacing();
+    add_space();
     ImGui::Separator();
-    ImGui::Spacing();
+    add_space();
 
     if (tipsEnable & !player.isAI) {
-        ImGui::Spacing();
+        add_space();
         ImGui::Text("Next best move : ");
-        ImGui::Spacing();
+        add_space();
         ImGui::Separator();
     }
 

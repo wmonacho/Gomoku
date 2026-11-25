@@ -10,6 +10,8 @@
 #include <vector>
 #include "../app/Dto.hpp"
 #include "../app/GameService.hpp"
+#include "OptionsView.hpp"
+#include "UiUtils.hpp"
 
 class MainMenu {
     public:
@@ -35,4 +37,6 @@ class MainMenu {
         int                         m_currentFrame = 0;
         float                       m_frameDuration = 0.06f;
         int                         m_frameDirection = 1;
+
+        OptionsView m_optionsView;
 };

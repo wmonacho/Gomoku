@@ -82,9 +82,7 @@ void MainMenu::renderHeader(const ImVec2& windowSize) {
     ImGui::SetCursorPosX((windowSize.x - authorWidth) * 0.5f);
     ImGui::TextColored(ImVec4(0.7f, 0.7f, 0.7f, 1.0f), "%s", authorText);
 
-    for (int i = 0; i < 7; ++i) {
-        ImGui::Spacing();
-    }
+    add_space(7);
     ImGui::Separator();
 }
 
@@ -96,8 +94,7 @@ void MainMenu::renderModeButtons(const ImVec2& windowSize, GameInfo& gameInfo, G
     ImGui::SetCursorPosX((windowSize.x - instructionWidth) * 0.5f);
     ImGui::Text("%s", instructionText);
 
-    ImGui::Spacing();
-    ImGui::Spacing();
+    add_space(2);
 
     float buttonWidth  = 180.0f;
     float buttonHeight = 40.0f;
@@ -131,8 +128,7 @@ void MainMenu::renderModeButtons(const ImVec2& windowSize, GameInfo& gameInfo, G
         gameService.newGame(gameInfo);
     }
 
-    ImGui::Spacing();
-    ImGui::Spacing();
+    add_space(2);
 }
 
 void MainMenu::renderOptions(const ImVec2& windowSize, GameInfo& gameInfo) {
@@ -142,17 +138,33 @@ void MainMenu::renderOptions(const ImVec2& windowSize, GameInfo& gameInfo) {
     float checkboxTotalWidth = ImGui::GetFrameHeight() + style.ItemInnerSpacing.x + ImGui::CalcTextSize(checkboxLabel).x;
 
     ImGui::SetCursorPosX((windowSize.x - checkboxTotalWidth) * 0.5f);
-    if (ImGui::Checkbox("Activate tips in game", &gameInfo.gameView.tipsEnable)) {
-        std::cout << "Tips: " << (gameInfo.gameView.tipsEnable ? "ON" : "OFF") << std::endl;
-    }
+    ImGui::Checkbox("Activate tips in game", &gameInfo.gameView.tipsEnable);
 
-    ImGui::Spacing();
+    add_space();
     ImGui::Separator();
+
+    // Nouveau bouton 
+    add_space(2);
+
+    // Bouton centré directement dans la fenêtre FullscreenMenu
+    float btnWidth = 180.0f;
+    float btnHeight = 40.0f;
+
+    ImGui::SetCursorPosX((windowSize.x - btnWidth) * 0.5f);
+    if (ImGui::Button("Options", ImVec2(btnWidth, btnHeight))) {
+        m_optionsView.open(gameInfo);
+    }
 }
 
 void MainMenu::render(sf::RenderWindow& window, GameInfo& gameInfo, GameService& gameService) {
     // 1. Fond SFML
     renderBackground(window);
+
+    // 2. Si la page d'options est ouverte, on l'affiche à la place du menu principal
+    if (m_optionsView.isOpen()) {
+        m_optionsView.render(window, gameInfo);
+        return;
+    }   
 
     // Window ImGui fullscreen
     ImGui::SetNextWindowBgAlpha(0.4f);
