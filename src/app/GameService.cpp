@@ -15,6 +15,7 @@ namespace {
         player.capturedStones = 0;
         player.lastMoveTime = 0.0f;
         player.lastMoveCoord = "-";
+        player.nextBestPos = std::nullopt;
     }
 
     MoveSuggestion noSuggestion() {

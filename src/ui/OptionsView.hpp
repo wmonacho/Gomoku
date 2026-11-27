@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <imgui.h>
 #include "app/Dto.hpp"
-#include "UiUtils.hpp"
+#include "ui/UiUtils.hpp"
 
 class OptionsView {
 public:

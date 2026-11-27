@@ -16,6 +16,77 @@ void BoardView::triggerCaptureAnimations(const std::vector<Pos>& captures, Cell 
     }
 }
 
+void BoardView::updateLeaderboard(const std::string& winnerName, const std::string& filepath) {
+    if (winnerName.empty()) {
+        return;
+    }
+
+    // Nettoyage basique pour éviter de casser le format CSV si le pseudo contient une virgule
+    std::string cleanName = winnerName;
+    std::replace(cleanName.begin(), cleanName.end(), ',', '_');
+
+    std::vector<std::pair<std::string, int>> entries;
+    bool playerFound = false;
+
+    // 1. Lecture du fichier s'il existe déjà
+    if (std::filesystem::exists(filepath)) {
+        std::ifstream inFile(filepath);
+        std::string line;
+
+        while (std::getline(inFile, line)) {
+            if (line.empty() || line == "name,wins") {
+                continue;
+            }
+
+            std::size_t commaPos = line.find_last_of(',');
+            if (commaPos == std::string::npos) {
+                continue;
+            }
+
+            std::string name = line.substr(0, commaPos);
+            int wins = 0;
+            try {
+                wins = std::stoi(line.substr(commaPos + 1));
+            } catch (...) {
+                continue;
+            }
+
+            if (name == cleanName) {
+                wins += 1;
+                playerFound = true;
+            }
+            entries.emplace_back(name, wins);
+        }
+    }
+
+    // 2. Si le joueur n'était pas dans le fichier, on l'ajoute avec 1 victoire
+    if (!playerFound) {
+        entries.emplace_back(cleanName, 1);
+    }
+
+    // Optionnel : trier le classement du plus grand nombre de victoires au plus petit
+    std::sort(entries.begin(), entries.end(), [](const auto& a, const auto& b) {
+        return a.second > b.second;
+    });
+
+    // 3. Création des dossiers parents si nécessaire et écriture du fichier
+    std::filesystem::path pathObj(filepath);
+    if (pathObj.has_parent_path()) {
+        std::filesystem::create_directories(pathObj.parent_path());
+    }
+
+    std::ofstream outFile(filepath, std::ios::trunc);
+    if (!outFile.is_open()) {
+        std::cerr << "Error: Could not write to " << filepath << std::endl;
+        return;
+    }
+
+    outFile << "name,wins\n";
+    for (const auto& [name, wins] : entries) {
+        outFile << name << "," << wins << "\n";
+    }
+}
+
 void BoardView::checkMove(MoveResult result, Pos targetPos, GameInfo& gameInfo, GameService& gameService) {
     if (result.isLegal) {
         if (!result.captured.empty()) {
@@ -39,6 +110,8 @@ void BoardView::checkMove(MoveResult result, Pos targetPos, GameInfo& gameInfo, 
 
         if (gameInfo.gameView.winner.has_value()) {
             m_winnerInfo = (*gameInfo.gameView.winner == Cell::Black) ? &gameInfo.p1Info : & gameInfo.p2Info;
+            if (!m_winnerInfo->isAI)
+                updateLeaderboard(m_winnerInfo->name);
             if (gameInfo.gameView.currentPlayer->capturedStones >= 10)
                 m_victoryReason = 'C';
             else if (gameInfo.gameView.currentPlayer->isAI && gameInfo.gameView.currentPlayer->lastMoveTime > 500)
@@ -47,6 +120,7 @@ void BoardView::checkMove(MoveResult result, Pos targetPos, GameInfo& gameInfo, 
                 m_victoryReason = 'A';
             m_showVictoryPopup = true;
         }
+        gameInfo.gameView.currentPlayer->nextBestPos = std::nullopt;
         if (gameInfo.gameView.currentPlayer == &gameInfo.p1Info) {
             gameInfo.gameView.currentPlayer = &gameInfo.p2Info;
         } else {
@@ -62,7 +136,8 @@ void BoardView::handleInput(const sf::Event& event, const sf::RenderWindow& wind
                          GameInfo& gameInfo, GameService& gameService) {
     if (event.type != sf::Event::MouseButtonPressed || event.mouseButton.button != sf::Mouse::Left) {
         return;
-    } else if (gameInfo.gameView.currentPlayer == nullptr || gameInfo.gameView.currentPlayer->isAI) {
+    // } else if (gameInfo.gameView.currentPlayer == nullptr || gameInfo.gameView.currentPlayer->isAI) {
+    } else if (gameInfo.gameView.currentPlayer == nullptr) {
         return;
     } else if (ImGui::GetIO().WantCaptureMouse) { // Ignore le clic si la souris survole une fenêtre ImGui
         return;
@@ -204,7 +279,7 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
     ImGui::Text("Last move: %s", player.lastMoveCoord.c_str());
 
     if (player.isAI) {
-        ImGui::Text("AI execution time: %.3f s", player.lastMoveTime);
+        ImGui::Text("AI execution time: %.3f ms", player.lastMoveTime);
     }
 
     add_space();
@@ -213,7 +288,12 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
 
     if (tipsEnable & !player.isAI) {
         add_space();
-        ImGui::Text("Next best move : ");
+        // ImGui::Text("Next best move : ");
+        if (player.nextBestPos.has_value()) {
+            ImGui::Text("Next best move : %d - %d", player.nextBestPos->x, player.nextBestPos->y);
+        } else {
+            ImGui::Text("Next best move : -");
+        }
         add_space();
         ImGui::Separator();
     }
@@ -224,6 +304,9 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
                 m_winnerInfo = &gameInfo.p2Info;
             else
                 m_winnerInfo = &gameInfo.p1Info;
+            std::cout << "LA" << std::endl;
+
+            updateLeaderboard(m_winnerInfo->name);
             m_victoryReason = 'F';
             m_showVictoryPopup = true;
         }
@@ -498,6 +581,21 @@ void BoardView::render(sf::RenderWindow& window, GameInfo& gameInfo, GameService
     ImVec2 windowSize(static_cast<float>(window.getSize().x), 
                       static_cast<float>(window.getSize().y));
 
+    if (gameInfo.gameView.currentPlayer->isAI) { 
+        std::optional<AIMove> aiMove;
+        gameService.startAITurn();
+        aiMove = gameService.finishAITurn();
+        if (aiMove.has_value()) {
+            gameInfo.gameView.currentPlayer->lastMoveTime = aiMove->suggestion.elapsedMs;
+            BoardView::checkMove(aiMove->result, aiMove->suggestion.pos, gameInfo, gameService);
+        }
+    } else if (gameInfo.gameView.tipsEnable && gameInfo.gameView.currentPlayer->nextBestPos == std::nullopt) {
+        std::cout << "ici" << std::endl;
+        MoveSuggestion move;
+        move = gameService.suggestMove();
+        std::cout << move.pos.x << "-" << move.pos.y << std::endl;
+        gameInfo.gameView.currentPlayer->nextBestPos = move.pos;
+    }
     // 1. Dessiner le Goban au centre (taille carrée ~650x650)
     renderBoard(window, ImVec2(windowSize.x * 0.5f, windowSize.y * 0.44f), 640.0f, gameInfo.gameView);
 

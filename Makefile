@@ -26,7 +26,8 @@ SRCS        = src/main.cpp \
               libs/imgui-sfml/imgui-SFML.cpp \
 			  src/ui/mainMenu.cpp \
               src/ui/BoardView.cpp \
-              src/ui/OptionsView.cpp
+              src/ui/OptionsView.cpp \
+              src/ui/Leaderboard.cpp
 
 # Dossier d'objets et mapping des fichiers .o
 OBJ_DIR     = obj
@@ -47,7 +48,8 @@ clean:
 	rm -rf $(OBJ_DIR)
 
 fclean: clean
-	rm -f $(NAME)
+	rm -f $(NAME) \
+    rm -f leaderboard.csv
 
 re: fclean all
 

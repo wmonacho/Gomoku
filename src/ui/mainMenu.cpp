@@ -155,20 +155,30 @@ void MainMenu::renderOptions(const ImVec2& windowSize, GameInfo& gameInfo) {
     float btnHeight = 40.0f;
 
     ImGui::SetCursorPosX((windowSize.x - btnWidth) * 0.5f);
+    if (ImGui::Button("Leaderboard", ImVec2(btnWidth, btnHeight))) {
+        m_leaderboard.open();
+    }
+
+    add_space(2);
+
+    ImGui::SetCursorPosX((windowSize.x - btnWidth) * 0.5f);
     if (ImGui::Button("Options", ImVec2(btnWidth, btnHeight))) {
         m_optionsView.open(gameInfo);
     }
 }
 
 void MainMenu::render(sf::RenderWindow& window, GameInfo& gameInfo, GameService& gameService) {
-    // 1. Fond SFML
+    // Fond SFML
     renderBackground(window);
 
-    // 2. Si la page d'options est ouverte, on l'affiche à la place du menu principal
     if (m_optionsView.isOpen()) {
         m_optionsView.render(window, gameInfo);
         return;
-    }   
+    }
+    if (m_leaderboard.isOpen()) {
+        m_leaderboard.render(window);
+        return;
+    }
 
     // Window ImGui fullscreen
     ImGui::SetNextWindowBgAlpha(0.4f);

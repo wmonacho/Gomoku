@@ -79,6 +79,7 @@ struct PlayerInfo {
     float lastMoveTime;
     std::string lastMoveCoord = "-";
     Cell color;
+    std::optional<Pos> nextBestPos = std::nullopt;
 };
 
 struct GameView {
@@ -95,6 +96,6 @@ struct GameInfo {
     Difficulty difficulty = Difficulty::Hard;  // Hard : le minimum du sujet (profondeur 10)
 
     GameView gameView;
-    PlayerInfo p1Info{"Player 1", false, 0, 0.0f, "-", Cell::Black};
-    PlayerInfo p2Info{"Player 2", false, 0, 0.0f, "-", Cell::White};
+    PlayerInfo p1Info{"Player 1", false, 0, 0.0f, "-", Cell::Black, std::nullopt};
+    PlayerInfo p2Info{"Player 2", false, 0, 0.0f, "-", Cell::White, std::nullopt};
 };

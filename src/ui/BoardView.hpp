@@ -3,9 +3,16 @@
 #include <SFML/Graphics.hpp>
 #include <imgui.h>
 #include <string>
-#include "../app/Dto.hpp"
+#include "app/Dto.hpp"
 #include "app/GameService.hpp"
-#include "UiUtils.hpp"
+#include "ui/UiUtils.hpp"
+#include <fstream>
+#include <sstream>
+#include <vector>
+#include <utility>
+#include <filesystem>
+#include <algorithm>
+#include <iostream>
 
 struct CaptureAnim {
     Pos pos;             // Coordonnées de la pièce (x, y)
@@ -35,6 +42,7 @@ private:
     void previewStone(sf::RenderWindow& window, float startX, float startY, float step, sf::Texture blackStoneTex, sf::Texture whiteStoneTex, const GameView& view);
     void loadTextures(sf::Texture& blackStoneTex, sf::Texture& whiteStoneTex);
     void captureStones(sf::RenderWindow& window, float startX, float startY, float step);
+    void updateLeaderboard(const std::string& winnerName, const std::string& filepath = "leaderboard.csv");
 
     sf::Font m_font;
     bool m_fontLoaded = false;

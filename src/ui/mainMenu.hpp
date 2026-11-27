@@ -5,9 +5,10 @@
 #include <imgui.h>
 #include <vector>
 #include "OptionsView.hpp"
-#include "UiUtils.hpp"
+#include "ui/UiUtils.hpp"
 #include "app/Dto.hpp"
 #include "app/GameService.hpp"
+#include "ui/Leaderboard.hpp"
 
 class MainMenu {
     public:
@@ -33,6 +34,6 @@ class MainMenu {
         int                         m_currentFrame = 0;
         float                       m_frameDuration = 0.06f;
         int                         m_frameDirection = 1;
-
-        OptionsView m_optionsView;
+        OptionsView                 m_optionsView;
+        Leaderboard                 m_leaderboard;
 };
