@@ -80,6 +80,7 @@ struct PlayerInfo {
     std::string lastMoveCoord = "-";
     Cell color;
     std::optional<Pos> nextBestPos = std::nullopt;
+    Difficulty difficulty = Difficulty::Hard;  // niveau de ce joueur s'il est une IA. Hard : le minimum du sujet (profondeur 10)
 };
 
 struct GameView {
@@ -93,7 +94,6 @@ struct GameView {
 
 struct GameInfo {
     Mode       selectedMode;
-    Difficulty difficulty = Difficulty::Hard;  // Hard : le minimum du sujet (profondeur 10)
 
     GameView gameView;
     PlayerInfo p1Info{"Player 1", false, 0, 0.0f, "-", Cell::Black, std::nullopt};

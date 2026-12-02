@@ -3,6 +3,7 @@
 #include "app/Dto.hpp"
 #include "core/Game.hpp"
 #include "core/ai/Search.hpp"
+#include "core/ai/SearchConfig.hpp"
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -15,7 +16,7 @@ public:
     // Arrête une recherche en cours avant de détruire ce qu'elle utilise.
     ~GameService();
 
-    // gameInfo.difficulty fixe la profondeur de l'IA pour toute la partie (voir SearchConfig::depthOf).
+    // La difficulty de chaque joueur (p1Info, p2Info) fixe la profondeur de son IA pour toute la partie (voir SearchConfig::depthOf).
     void           newGame(GameInfo& gameInfo);
     // Refusé pendant que l'IA réfléchit : la partie ne doit pas changer sous la recherche.
     MoveResult     playMove(Pos pos);
@@ -46,7 +47,7 @@ private:
 
     Game                        game_;
     Mode                        mode_;  // PvP, PvAI ou AIvAI, choisi au menu
-    int                         aiDepth_;
+    std::array<int, 2>          aiDepth_ = {SearchConfig::DEPTH, SearchConfig::DEPTH};  // index : couleur - 1
     bool                        debugLog_;
     std::array<bool, 2>         aiPlays_ = {false, false};  // index : couleur - 1
     Search                      search_;

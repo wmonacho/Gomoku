@@ -25,7 +25,7 @@ namespace {
 
 // GOMOKU_DEBUG=1 ./Gomoku : chaque coup de l'IA (et chaque suggestion) affiche son raisonnement dans le terminal.
 GameService::GameService()
-    : mode_(Mode::PvAI), aiDepth_(SearchConfig::DEPTH), debugLog_(std::getenv("GOMOKU_DEBUG") != nullptr) {}
+    : mode_(Mode::PvAI), debugLog_(std::getenv("GOMOKU_DEBUG") != nullptr) {}
 
 GameService::~GameService() {
     cancelAITurn();
@@ -51,10 +51,12 @@ void GameService::newGame(GameInfo& gameInfo) {
         gameInfo.gameView.currentPlayer = &gameInfo.p2Info;
 
     mode_ = gameInfo.selectedMode;
-    aiDepth_ = SearchConfig::depthOf(gameInfo.difficulty);
     aiPlays_ = {false, false};
-    for (const PlayerInfo* player : {&gameInfo.p1Info, &gameInfo.p2Info})
-        aiPlays_[static_cast<int>(player->color) - 1] = player->isAI;
+    for (const PlayerInfo* player : {&gameInfo.p1Info, &gameInfo.p2Info}) {
+        const int index = static_cast<int>(player->color) - 1;
+        aiPlays_[index] = player->isAI;
+        aiDepth_[index] = SearchConfig::depthOf(player->difficulty);
+    }
     game_.reset(gameInfo.gameView.currentPlayer->color);
     search_.clear();
 
@@ -121,7 +123,7 @@ void GameService::startAITurn() {
     stopSearch_ = false;
     thinkingSince_ = Clock::now();
     // La recherche joue et annule des coups : elle travaille sur sa copie, game_ reste lisible pendant ce temps.
-    auto search = [this, game = game_, depth = aiDepth_]() mutable {
+    auto search = [this, game = game_, depth = aiDepth_[static_cast<int>(game_.currentPlayer()) - 1]]() mutable {
         return search_.findBestMove(game, depth, SearchConfig::TIME_LIMIT_MS, &stopSearch_);
     };
     try {

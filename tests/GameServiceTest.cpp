@@ -24,7 +24,8 @@ namespace {
     // Comme le menu : Noir (p1) humain et Blanc (p2) IA en PvAI, les deux IA en AIvAI.
     void startWithAI(GameService& service, GameInfo& gameInfo, Mode mode, Difficulty difficulty) {
         gameInfo.selectedMode = mode;
-        gameInfo.difficulty = difficulty;
+        gameInfo.p1Info.difficulty = difficulty;
+        gameInfo.p2Info.difficulty = difficulty;
         gameInfo.p1Info.isAI = mode == Mode::AIvAI;
         gameInfo.p2Info.isAI = true;
         service.newGame(gameInfo);
@@ -142,7 +143,8 @@ namespace {
 
     // Bonus : le niveau choisi fixe la profondeur de l'IA. Sans choix, c'est Difficile, le minimum du sujet.
     void testDifficultySetsTheDepth() {
-        CHECK(GameInfo().difficulty == Difficulty::Hard);
+        CHECK(GameInfo().p1Info.difficulty == Difficulty::Hard);
+        CHECK(GameInfo().p2Info.difficulty == Difficulty::Hard);
         CHECK(SearchConfig::depthOf(Difficulty::Easy) == 3);
         CHECK(SearchConfig::depthOf(Difficulty::Medium) == 6);
         CHECK(SearchConfig::depthOf(Difficulty::Hard) == 10);
@@ -154,6 +156,25 @@ namespace {
             playAll(service, {{9, 9}, {10, 10}, {9, 10}});
             CHECK(service.playAITurn().suggestion.depth == SearchConfig::depthOf(difficulty));
         }
+    }
+
+    // En AIvAI, chaque IA cherche à la profondeur de son propre niveau.
+    void testEachAIHasItsOwnDifficulty() {
+        GameService service;
+        GameInfo gameInfo;
+        startWithAI(service, gameInfo, Mode::AIvAI, Difficulty::Easy);
+        gameInfo.p2Info.difficulty = Difficulty::Medium;
+        service.newGame(gameInfo);
+        playAll(service, {{9, 9}, {10, 10}, {9, 10}});
+
+        const AIMove first = service.playAITurn();
+        const AIMove second = service.playAITurn();
+        // Le premier joueur est tiré au hasard. Après trois coups, c'est à l'autre de jouer.
+        const bool p1Started = gameInfo.gameView.currentPlayer == &gameInfo.p1Info;
+        const int firstDepth = SearchConfig::depthOf(p1Started ? Difficulty::Medium : Difficulty::Easy);
+        const int secondDepth = SearchConfig::depthOf(p1Started ? Difficulty::Easy : Difficulty::Medium);
+        CHECK(first.suggestion.depth == firstDepth);
+        CHECK(second.suggestion.depth == secondDepth);
     }
 
     // newGame arrête la recherche en cours au lieu d'attendre la fin de sa seconde de réflexion.
@@ -187,6 +208,7 @@ int main() {
     TestRunner::run("IA : la recherche ne bloque pas l'appelant", testAITurnDoesNotBlock);
     TestRunner::run("IA : newGame arrête la recherche", testNewGameStopsTheSearch);
     TestRunner::run("IA : le niveau fixe la profondeur", testDifficultySetsTheDepth);
+    TestRunner::run("IA : chaque IA a son propre niveau", testEachAIHasItsOwnDifficulty);
 
     return TestRunner::finish();
 }
