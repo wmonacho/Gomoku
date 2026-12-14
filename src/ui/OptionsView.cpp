@@ -33,25 +33,42 @@ void OptionsView::render(sf::RenderWindow& window, GameInfo& gameInfo) {
     ImGui::Begin("Options", nullptr, flags);
 
     add_space();
-    ImGui::Text("Configuration des joueurs");
+    ImGui::Text("Player configuration");
     ImGui::Separator();
     add_space();
 
     // Champ Joueur 1
-    ImGui::Text("Nom du Joueur 1 :");
+    ImGui::Text("Name for player 1 :");
     ImGui::SetNextItemWidth(-1.0f);
     ImGui::InputText("##p1_name", m_p1NameBuffer, sizeof(m_p1NameBuffer));
 
     add_space(2);
 
     // Champ Joueur 2
-    ImGui::Text("Nom du Joueur 2 :");
+    ImGui::Text("Name for player 2 :");
     ImGui::SetNextItemWidth(-1.0f);
     ImGui::InputText("##p2_name", m_p2NameBuffer, sizeof(m_p2NameBuffer));
 
-    add_space(2);
+    add_space(5);
+    
+    const char* difficultyLabels[] = { "Easy", "Medium", "Hard" };
+    ImGui::Text("AI configuration");
     ImGui::Separator();
     add_space();
+
+    ImGui::Text("Player 1 level of AI");
+    int p1Diff = static_cast<int>(gameInfo.p1Info.difficulty);
+    if (ImGui::Combo("##P1Difficulty", &p1Diff, difficultyLabels, IM_ARRAYSIZE(difficultyLabels))) {
+        gameInfo.p1Info.difficulty = static_cast<Difficulty>(p1Diff);
+    }
+
+    add_space(2);
+
+    ImGui::Text("Player 2 level of AI");
+    int p2Diff = static_cast<int>(gameInfo.p2Info.difficulty);
+    if (ImGui::Combo("##P2Difficulty", &p2Diff, difficultyLabels, IM_ARRAYSIZE(difficultyLabels))) {
+        gameInfo.p2Info.difficulty = static_cast<Difficulty>(p2Diff);
+    }
 
     // Boutons centrés
     float btnW = 140.0f;

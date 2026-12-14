@@ -24,7 +24,7 @@ enum class Difficulty { Easy, Medium, Hard };
 enum class WinReason {
     Align = 'A',
     Captures = 'C' ,
-    Forfeit = 'F',
+    Forfeit = 'F',  
     Timeout = 'T',
     Draw = 'D',  // plus aucun coup légal : pas de gagnant
 };

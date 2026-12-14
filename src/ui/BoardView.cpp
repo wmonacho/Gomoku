@@ -279,7 +279,11 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
     ImGui::Text("Last move: %s", player.lastMoveCoord.c_str());
 
     if (player.isAI) {
+        const char* diffStr =   (player.difficulty == Difficulty::Easy)   ? "Easy" :
+                                (player.difficulty == Difficulty::Medium) ? "Medium" : "Hard";
+
         ImGui::Text("AI execution time: %.3f ms", player.lastMoveTime);
+        ImGui::Text("AI level : %s", diffStr);
     }
 
     add_space();
@@ -288,7 +292,6 @@ void BoardView::renderPlayerPanel(const std::string& panelId, const PlayerInfo& 
 
     if (tipsEnable & !player.isAI) {
         add_space();
-        // ImGui::Text("Next best move : ");
         if (player.nextBestPos.has_value()) {
             ImGui::Text("Next best move : %d - %d", player.nextBestPos->x, player.nextBestPos->y);
         } else {
